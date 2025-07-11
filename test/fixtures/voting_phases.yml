@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  description: MyText
+  organization: one
+  start_date: 2025-07-12 00:34:19
+  end_date: 2025-07-12 00:34:19
+  status: MyString
+  phase_order: 1
+
+two:
+  name: MyString
+  description: MyText
+  organization: two
+  start_date: 2025-07-12 00:34:19
+  end_date: 2025-07-12 00:34:19
+  status: MyString
+  phase_order: 1

@@ -1,0 +1,147 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div class="mb-8">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900"><%= @organization.name %> - Categories</h1>
+        <p class="mt-2 text-sm text-gray-600">Browse and filter budget proposals by impact metrics</p>
+      </div>
+      
+      <div class="flex space-x-2">
+        <%= link_to "Back to Organization", organization_path(@organization), class: "bg-white border border-gray-300 rounded-md shadow-sm py-2 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+        
+        <% if current_user&.admin? %>
+          <%= link_to "New Category", new_organization_category_path(@organization), class: "bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-md" %>
+        <% end %>
+      </div>
+    </div>
+    
+    <!-- Filter and Sort Form -->
+    <div class="bg-white shadow rounded-lg p-6 mb-6">
+      <h2 class="text-lg font-medium text-gray-900 mb-4">Filter by Impact Metrics</h2>
+      
+      <%= form_with(url: organization_categories_path(@organization), method: :get, class: "space-y-4") do |form| %>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <%= form.label :min_sustainability, "Min Sustainability Rating", class: "block text-sm font-medium text-gray-700" %>
+            <%= form.number_field :min_sustainability, min: 1, max: 10, value: params[:min_sustainability], class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+          </div>
+          
+          <div>
+            <%= form.label :min_people_impacted, "Min People Impacted", class: "block text-sm font-medium text-gray-700" %>
+            <%= form.number_field :min_people_impacted, min: 0, value: params[:min_people_impacted], class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+          </div>
+          
+          <div>
+            <%= form.label :max_implementation_duration, "Max Implementation Time (months)", class: "block text-sm font-medium text-gray-700" %>
+            <%= form.number_field :max_implementation_duration, min: 0, value: params[:max_implementation_duration], class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+          </div>
+          
+          <div>
+            <%= form.label :min_cost_efficiency, "Min Cost Efficiency Rating", class: "block text-sm font-medium text-gray-700" %>
+            <%= form.number_field :min_cost_efficiency, min: 1, max: 10, value: params[:min_cost_efficiency], class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+          </div>
+        </div>
+        
+        <div class="flex justify-between items-center pt-4">
+          <div>
+            <%= form.label :sort_by, "Sort by:", class: "mr-2 text-sm font-medium text-gray-700" %>
+            <%= form.select :sort_by, 
+              options_for_select([
+                ["Default", ""],
+                ["Sustainability Rating", "sustainability"],
+                ["People Impacted", "people_impacted"],
+                ["Implementation Time", "implementation_duration"],
+                ["Cost Efficiency", "cost_efficiency"]
+              ], params[:sort_by]),
+              {}, 
+              { class: "rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" } 
+            %>
+          </div>
+          
+          <div class="flex space-x-2">
+            <%= link_to "Clear Filters", organization_categories_path(@organization), class: "py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" %>
+            <%= form.submit "Apply Filters", class: "py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  
+  <!-- Categories List -->
+  <% if @categories.empty? %>
+    <div class="bg-white shadow rounded-lg p-8 text-center">
+      <p class="text-gray-500 text-lg">No categories found matching your criteria.</p>
+      <% if params[:min_sustainability].present? || params[:min_people_impacted].present? || params[:max_implementation_duration].present? || params[:min_cost_efficiency].present? %>
+        <p class="mt-4">
+          <%= link_to "Clear filters", organization_categories_path(@organization), class: "text-indigo-600 hover:text-indigo-800" %>
+        </p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <% @categories.each do |category| %>
+        <div class="bg-white shadow rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+          <div class="p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-2"><%= category.name %></h2>
+            <p class="text-gray-600 line-clamp-3 mb-4"><%= category.description %></p>
+            
+            <% if category.has_impact_assessment? %>
+              <div class="border-t border-gray-200 pt-4 mt-4">
+                <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-3">Impact Metrics</h3>
+                
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <p class="text-xs text-gray-500">Sustainability</p>
+                    <p class="font-medium"><%= category.impact_assessment.sustainability_rating || "N/A" %></p>
+                  </div>
+                  
+                  <div>
+                    <p class="text-xs text-gray-500">People Impacted</p>
+                    <p class="font-medium"><%= number_with_delimiter(category.impact_assessment.people_impacted) || "N/A" %></p>
+                  </div>
+                  
+                  <div>
+                    <p class="text-xs text-gray-500">Implementation Time</p>
+                    <p class="font-medium"><%= category.impact_assessment.implementation_duration ? "#{category.impact_assessment.implementation_duration} months" : "N/A" %></p>
+                  </div>
+                  
+                  <div>
+                    <p class="text-xs text-gray-500">Cost Efficiency</p>
+                    <p class="font-medium"><%= category.impact_assessment.cost_efficiency_rating || "N/A" %></p>
+                  </div>
+                </div>
+                
+                <% if category.impact_assessment.overall_impact_score %>
+                  <div class="mt-3">
+                    <p class="text-xs text-gray-500 mb-1">Overall Impact Score</p>
+                    <div class="w-full bg-gray-200 rounded-full h-1.5">
+                      <% score_percentage = [category.impact_assessment.overall_impact_score * 10, 100].min %>
+                      <% bg_color = score_percentage >= 80 ? "bg-green-600" : (score_percentage >= 50 ? "bg-yellow-500" : "bg-red-600") %>
+                      <div class="<%= bg_color %> h-1.5 rounded-full" style="width: <%= score_percentage %>%"></div>
+                    </div>
+                    <div class="text-right mt-1">
+                      <span class="text-xs font-medium"><%= category.impact_assessment.overall_impact_score.round(1) %>/10</span>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            <% else %>
+              <div class="border-t border-gray-200 pt-4 mt-4">
+                <p class="text-sm text-gray-500 italic">No impact assessment available</p>
+              </div>
+            <% end %>
+            
+            <div class="mt-4 flex justify-between items-center">
+              <div class="text-sm">
+                <span class="font-medium text-gray-900"><%= number_to_currency(category.total_votes_amount) %></span>
+                <span class="text-gray-500">in votes</span>
+              </div>
+              
+              <%= link_to "View Details", category_path(category), class: "text-indigo-600 hover:text-indigo-900 font-medium" %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

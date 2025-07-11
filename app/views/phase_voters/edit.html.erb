@@ -1,0 +1,49 @@
+<div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-md">
+  <div class="mb-6">
+    <%= link_to "← Back to Phase", voting_phase_path(@phase_voter.voting_phase), class: "text-blue-600 hover:text-blue-800" %>
+  </div>
+
+  <h1 class="text-2xl font-bold mb-6">Edit Voter Role</h1>
+  
+  <%= form_with(model: @phase_voter, class: "space-y-4") do |form| %>
+    <% if @phase_voter.errors.any? %>
+      <div class="bg-red-50 p-4 rounded-md border border-red-200 mb-4">
+        <h2 class="text-red-800 font-medium mb-2">
+          <%= pluralize(@phase_voter.errors.count, "error") %> prohibited this voter from being saved:
+        </h2>
+        <ul class="list-disc pl-5 text-red-700 text-sm">
+          <% @phase_voter.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    
+    <div>
+      <%= form.label :user_id, "User", class: "block text-sm font-medium text-gray-700" %>
+      <%= form.collection_select :user_id, @users, :id, :name, 
+          { include_blank: "Select a user" }, 
+          { class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true, disabled: true } %>
+      <p class="mt-1 text-sm text-gray-500">User cannot be changed</p>
+      <%= form.hidden_field :user_id %>
+    </div>
+    
+    <div>
+      <%= form.label :role, class: "block text-sm font-medium text-gray-700" %>
+      <%= form.select :role, 
+          PhaseVoter::ROLES.map { |role| [role.capitalize, role] }, 
+          { include_blank: "Select a role" }, 
+          { class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true } %>
+      <p class="mt-1 text-sm text-gray-500">
+        Roles:
+        <br>- Voter: Can cast votes in this phase
+        <br>- Reviewer: Can review votes but not vote
+        <br>- Admin: Can manage the phase and votes
+      </p>
+    </div>
+    
+    <div class="pt-4">
+      <%= form.submit "Update Voter", class: "w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" %>
+    </div>
+  <% end %>
+</div>

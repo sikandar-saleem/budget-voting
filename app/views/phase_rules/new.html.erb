@@ -1,0 +1,47 @@
+<div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-md">
+  <div class="mb-6">
+    <%= link_to "← Back to Phase", voting_phase_path(@voting_phase), class: "text-blue-600 hover:text-blue-800" %>
+  </div>
+
+  <h1 class="text-2xl font-bold mb-6">New Rule for <%= @voting_phase.name %></h1>
+  
+  <%= form_with(model: [@voting_phase, @phase_rule], class: "space-y-4") do |form| %>
+    <% if @phase_rule.errors.any? %>
+      <div class="bg-red-50 p-4 rounded-md border border-red-200 mb-4">
+        <h2 class="text-red-800 font-medium mb-2">
+          <%= pluralize(@phase_rule.errors.count, "error") %> prohibited this rule from being saved:
+        </h2>
+        <ul class="list-disc pl-5 text-red-700 text-sm">
+          <% @phase_rule.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    
+    <div>
+      <%= form.label :rule_type, class: "block text-sm font-medium text-gray-700" %>
+      <%= form.select :rule_type, 
+          PhaseRule::RULE_TYPES.map { |type| [type.humanize, type] }, 
+          { include_blank: "Select a rule type" }, 
+          { class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true } %>
+      <p class="mt-1 text-sm text-gray-500">Select the type of rule to apply to this phase</p>
+    </div>
+    
+    <div>
+      <%= form.label :value, class: "block text-sm font-medium text-gray-700" %>
+      <%= form.text_field :value, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true %>
+      <p class="mt-1 text-sm text-gray-500">
+        Value format depends on rule type:
+        <br>min/max_votes_required: integer (e.g., "5")
+        <br>min/max_vote_amount: decimal (e.g., "100.50")
+        <br>min/max_categories_required: integer (e.g., "3")
+        <br>require_comment/allow_edit: boolean (e.g., "true" or "false")
+      </p>
+    </div>
+    
+    <div class="pt-4">
+      <%= form.submit "Create Rule", class: "w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" %>
+    </div>
+  <% end %>
+</div>

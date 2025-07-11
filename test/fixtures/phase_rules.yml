@@ -1,0 +1,11 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  voting_phase: one
+  rule_type: MyString
+  value: MyString
+
+two:
+  voting_phase: two
+  rule_type: MyString
+  value: MyString

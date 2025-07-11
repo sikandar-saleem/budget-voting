@@ -1,0 +1,60 @@
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div class="bg-white shadow overflow-hidden sm:rounded-lg p-6">
+    <div class="pb-5 border-b border-gray-200">
+      <h1 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">Edit Budget</h1>
+      <p class="mt-2 text-sm text-gray-500">Update budget for <%= @budget.organization.name %> - Year <%= @budget.year %></p>
+    </div>
+
+    <div class="mt-6">
+      <%= form_with(model: @budget, local: true, class: "space-y-6") do |form| %>
+        <% if @budget.errors.any? %>
+          <div class="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            <h2 class="text-lg font-medium mb-2"><%= pluralize(@budget.errors.count, "error") %> prohibited this budget from being saved:</h2>
+            <ul class="list-disc list-inside">
+              <% @budget.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <div>
+          <%= form.label :total_amount, class: "block text-sm font-medium text-gray-700" %>
+          <div class="mt-1">
+            <div class="relative rounded-md shadow-sm">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <span class="text-gray-500 sm:text-sm">$</span>
+              </div>
+              <%= form.number_field :total_amount, step: 0.01, min: 0, class: "focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-7 pr-12 sm:text-sm border-gray-300 rounded-md", placeholder: "0.00" %>
+              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                <span class="text-gray-500 sm:text-sm">USD</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <%= form.label :year, class: "block text-sm font-medium text-gray-700" %>
+          <div class="mt-1">
+            <%= form.number_field :year, class: "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" %>
+          </div>
+        </div>
+
+        <div class="flex items-start">
+          <div class="flex items-center h-5">
+            <%= form.check_box :active, class: "focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded" %>
+          </div>
+          <div class="ml-3 text-sm">
+            <%= form.label :active, "Make this the active budget", class: "font-medium text-gray-700" %>
+            <p class="text-gray-500">Only one budget can be active at a time. This will deactivate any other active budget.</p>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <%= link_to "Cancel", budget_path(@budget), class: "mr-2 py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" %>
+          <%= form.submit "Update Budget", class: "py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

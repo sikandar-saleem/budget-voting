@@ -1,0 +1,277 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div class="mb-6">
+    <%= link_to "← Back to #{@budget.organization.name}", organization_path(@budget.organization), class: "text-blue-600 hover:text-blue-800" %>
+  </div>
+
+  <div class="mb-8">
+    <div class="flex justify-between items-center mb-4">
+      <h1 class="text-3xl font-bold text-gray-800"><%= @budget.organization.name %> - Budget <%= @budget.year %></h1>
+      
+      <div class="flex space-x-2">
+        <% if @budget.active? %>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+            Active Budget
+          </span>
+        <% end %>
+        
+        <% if current_user&.admin? %>
+          <%= link_to "Edit", edit_budget_path(@budget), class: "bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md" %>
+          <%= button_to "Delete", budget_path(@budget), method: :delete, class: "bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-md", form: { data: { turbo_confirm: "Are you sure you want to delete this budget? This will not delete associated votes." } } %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <!-- Budget Information -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold text-gray-800 mb-4">Budget Details</h2>
+      
+      <div class="space-y-3">
+        <div class="flex justify-between text-sm">
+          <span class="font-medium">Total Amount:</span>
+          <span class="text-gray-700"><%= number_to_currency(@budget.total_amount) %></span>
+        </div>
+        
+        <div class="flex justify-between text-sm">
+          <span class="font-medium">Year:</span>
+          <span class="text-gray-700"><%= @budget.year %></span>
+        </div>
+        
+        <div class="flex justify-between text-sm">
+          <span class="font-medium">Status:</span>
+          <span class="<%= @budget.active? ? 'text-green-600' : 'text-gray-700' %>">
+            <%= @budget.active? ? "Active" : "Inactive" %>
+          </span>
+        </div>
+        
+        <div class="flex justify-between text-sm">
+          <span class="font-medium">Created:</span>
+          <span class="text-gray-700"><%= @budget.created_at.strftime("%b %d, %Y") %></span>
+        </div>
+        
+        <div class="flex justify-between text-sm">
+          <span class="font-medium">Last Updated:</span>
+          <span class="text-gray-700"><%= @budget.updated_at.strftime("%b %d, %Y") %></span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Organization Info -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold text-gray-800 mb-4">Organization</h2>
+      
+      <div class="space-y-3">
+        <div class="flex justify-between text-sm">
+          <span class="font-medium">Name:</span>
+          <span class="text-gray-700"><%= @budget.organization.name %></span>
+        </div>
+        
+        <% if @budget.organization.categories.any? %>
+          <div class="flex justify-between text-sm">
+            <span class="font-medium">Categories:</span>
+            <span class="text-gray-700"><%= @budget.organization.categories.count %></span>
+          </div>
+        <% end %>
+        
+        <div class="mt-4">
+          <%= link_to "View Organization", organization_path(@budget.organization), class: "text-blue-600 hover:text-blue-800" %>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Budget Usage -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold text-gray-800 mb-4">Budget Usage</h2>
+      
+      <% total_votes = @budget.organization.total_votes_amount %>
+      <% percentage_used = @budget.total_amount > 0 ? [(total_votes / @budget.total_amount * 100).round, 100].min : 0 %>
+      
+      <div class="mb-4">
+        <div class="flex justify-between text-sm mb-1">
+          <span class="font-medium">Total Allocated:</span>
+          <span class="text-gray-700"><%= number_to_currency(total_votes) %></span>
+        </div>
+        
+        <div class="flex justify-between text-sm mb-1">
+          <span class="font-medium">Percentage Used:</span>
+          <span class="<%= percentage_used > 90 ? 'text-red-600 font-bold' : 'text-gray-700' %>">
+            <%= number_to_percentage(percentage_used, precision: 1) %>
+          </span>
+        </div>
+        
+        <div class="flex justify-between text-sm mb-1">
+          <span class="font-medium">Remaining:</span>
+          <span class="text-gray-700"><%= number_to_currency([@budget.total_amount - total_votes, 0].max) %></span>
+        </div>
+        
+        <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+          <% bg_color = percentage_used >= 90 ? "bg-red-600" : (percentage_used >= 75 ? "bg-yellow-500" : "bg-green-600") %>
+          <div class="<%= bg_color %> h-2.5 rounded-full" style="width: <%= percentage_used %>%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Categories Section -->
+  <div class="mb-8">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-2xl font-bold text-gray-800">Categories</h2>
+      
+      <% if current_user&.admin? %>
+        <%= link_to "Add Category", new_organization_category_path(@budget.organization), class: "bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-1 px-3 rounded-md text-sm" %>
+      <% end %>
+    </div>
+    
+    <% if @budget.organization.categories.empty? %>
+      <div class="bg-white rounded-lg shadow p-6 text-center">
+        <p class="text-gray-600">No categories have been created for this organization yet.</p>
+        <% if current_user&.admin? %>
+          <p class="mt-4">
+            <%= link_to "Create a category", new_organization_category_path(@budget.organization), class: "text-blue-600 hover:text-blue-800" %>
+          </p>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="bg-white rounded-lg shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Votes</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Budget Limit</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Impact Assessment</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <% @budget.organization.categories.each do |category| %>
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm font-medium text-gray-900"><%= category.name %></div>
+                  <div class="text-xs text-gray-500"><%= truncate(category.description, length: 50) %></div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-gray-900"><%= number_to_currency(category.total_votes_amount) %></div>
+                  <div class="text-xs text-gray-500"><%= number_to_percentage(category.percentage_of_total, precision: 1) %></div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <% if category.budget_limit&.active? %>
+                    <div class="text-sm text-gray-900">Max: <%= number_to_percentage(category.budget_limit.max_percentage, precision: 1) %></div>
+                    <% if category.exceeds_limit? %>
+                      <div class="text-xs text-red-600">Exceeds limit</div>
+                    <% else %>
+                      <div class="text-xs text-green-600"><%= number_to_percentage(category.remaining_percentage, precision: 1) %> remaining</div>
+                    <% end %>
+                  <% else %>
+                    <div class="text-sm text-gray-500">No limit set</div>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <% if category.has_impact_assessment? %>
+                    <div class="text-sm text-gray-900">
+                      <% if category.impact_assessment.overall_impact_score %>
+                        Score: <%= category.impact_assessment.overall_impact_score.round(1) %>/10
+                      <% else %>
+                        Available
+                      <% end %>
+                    </div>
+                  <% else %>
+                    <div class="text-sm text-gray-500">Not available</div>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <%= link_to "View", category_path(category), class: "text-indigo-600 hover:text-indigo-900 mr-3" %>
+                  <% if current_user&.admin? %>
+                    <%= link_to "Edit", edit_category_path(category), class: "text-blue-600 hover:text-blue-900 mr-3" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Voting Phases Section -->
+  <div class="mb-8">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-2xl font-bold text-gray-800">Voting Phases</h2>
+      
+      <% if current_user&.admin? %>
+        <%= link_to "Add Phase", new_organization_voting_phase_path(@budget.organization), class: "bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-1 px-3 rounded-md text-sm" %>
+      <% end %>
+    </div>
+    
+    <% if @budget.organization.voting_phases.empty? %>
+      <div class="bg-white rounded-lg shadow p-6 text-center">
+        <p class="text-gray-600">No voting phases have been created for this organization yet.</p>
+        <% if current_user&.admin? %>
+          <p class="mt-4">
+            <%= link_to "Create a voting phase", new_organization_voting_phase_path(@budget.organization), class: "text-blue-600 hover:text-blue-800" %>
+          </p>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="bg-white rounded-lg shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phase</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timeline</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <% @budget.organization.voting_phases.ordered.each do |phase| %>
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm font-medium text-gray-900"><%= phase.name %></div>
+                  <div class="text-xs text-gray-500"><%= truncate(phase.description, length: 50) %></div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <% if phase.active? %>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                      Active
+                    </span>
+                  <% elsif phase.completed? %>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                      Completed
+                    </span>
+                  <% elsif phase.cancelled? %>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                      Cancelled
+                    </span>
+                  <% else %>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                      Pending
+                    </span>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-gray-900">
+                    <%= phase.start_date.strftime("%b %d") %> - <%= phase.end_date.strftime("%b %d, %Y") %>
+                  </div>
+                  <% if phase.active? %>
+                    <% days_left = (phase.end_date.to_date - Date.current).to_i %>
+                    <div class="text-xs <%= days_left < 3 ? 'text-red-600' : 'text-gray-500' %>">
+                      <%= days_left %> days remaining
+                    </div>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <%= link_to "View", voting_phase_path(phase), class: "text-indigo-600 hover:text-indigo-900 mr-3" %>
+                  <% if current_user&.admin? %>
+                    <%= link_to "Report", voting_phase_report_path(phase), class: "text-blue-600 hover:text-blue-900 mr-3" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </div>
+</div>

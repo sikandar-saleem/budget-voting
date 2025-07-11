@@ -1,0 +1,64 @@
+<%= form_with(model: [@category, @impact_assessment], local: true, class: "space-y-6") do |form| %>
+  <% if @impact_assessment.errors.any? %>
+    <div class="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+      <h2 class="text-lg font-medium mb-2"><%= pluralize(@impact_assessment.errors.count, "error") %> prohibited this impact assessment from being saved:</h2>
+      <ul class="list-disc list-inside">
+        <% @impact_assessment.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="space-y-4">
+    <h3 class="text-lg font-medium">Impact Assessment for <%= @category.name %></h3>
+    <p class="text-gray-600">Please provide information about the real-world impact of this budget proposal.</p>
+  </div>
+
+  <div class="space-y-4">
+    <div>
+      <%= form.label :sustainability_rating, "Sustainability Rating (1-10)", class: "block text-sm font-medium text-gray-700" %>
+      <div class="mt-1">
+        <%= form.number_field :sustainability_rating, min: 1, max: 10, class: "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" %>
+      </div>
+      <p class="mt-1 text-sm text-gray-500">How environmentally sustainable is this proposal? (1 = Low, 10 = High)</p>
+    </div>
+
+    <div>
+      <%= form.label :people_impacted, "Number of People Impacted", class: "block text-sm font-medium text-gray-700" %>
+      <div class="mt-1">
+        <%= form.number_field :people_impacted, min: 0, class: "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" %>
+      </div>
+      <p class="mt-1 text-sm text-gray-500">Estimate how many people will directly benefit from this proposal.</p>
+    </div>
+
+    <div>
+      <%= form.label :implementation_duration, "Implementation Time (months)", class: "block text-sm font-medium text-gray-700" %>
+      <div class="mt-1">
+        <%= form.number_field :implementation_duration, min: 0, class: "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" %>
+      </div>
+      <p class="mt-1 text-sm text-gray-500">How long will it take to implement this proposal (in months)?</p>
+    </div>
+
+    <div>
+      <%= form.label :cost_efficiency_rating, "Cost Efficiency Rating (1-10)", class: "block text-sm font-medium text-gray-700" %>
+      <div class="mt-1">
+        <%= form.number_field :cost_efficiency_rating, min: 1, max: 10, class: "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" %>
+      </div>
+      <p class="mt-1 text-sm text-gray-500">How efficiently does this proposal use budget funds? (1 = Low, 10 = High)</p>
+    </div>
+
+    <div>
+      <%= form.label :description, "Detailed Impact Description", class: "block text-sm font-medium text-gray-700" %>
+      <div class="mt-1">
+        <%= form.text_area :description, rows: 4, class: "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" %>
+      </div>
+      <p class="mt-1 text-sm text-gray-500">Provide a detailed description of the expected impact of this proposal.</p>
+    </div>
+  </div>
+
+  <div class="flex justify-end">
+    <%= link_to "Cancel", @category, class: "mr-2 py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" %>
+    <%= form.submit class: "py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" %>
+  </div>
+<% end %> 

@@ -1,0 +1,308 @@
+<div>
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-800 mb-4">Admin Dashboard</h1>
+    <p class="text-gray-600">Monitor budget limits, spending, and voting phases across all organizations.</p>
+  </div>
+  
+  <!-- Voting Phases Overview -->
+  <div class="mb-8">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-2xl font-bold text-gray-800">Voting Phases</h2>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+      <!-- Active Phases Card -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-3">Active Phases</h3>
+        <% if @active_phases.empty? %>
+          <p class="text-gray-600">No active voting phases.</p>
+        <% else %>
+          <div class="space-y-3">
+            <% @active_phases.each do |phase| %>
+              <div class="border-l-4 border-green-500 pl-3">
+                <div class="flex justify-between">
+                  <div>
+                    <div class="font-medium text-gray-900"><%= phase.name %></div>
+                    <div class="text-sm text-gray-500"><%= phase.organization.name %></div>
+                  </div>
+                  <div class="text-sm text-gray-500">
+                    <% days_left = (phase.end_date.to_date - Date.current).to_i %>
+                    <% if days_left > 0 %>
+                      <%= days_left %> days left
+                    <% else %>
+                      Ending today
+                    <% end %>
+                  </div>
+                </div>
+                <div class="mt-1">
+                  <%= link_to "View", voting_phase_path(phase), class: "text-blue-600 hover:text-blue-800 text-sm" %>
+                  <%= link_to "Report", voting_phase_report_path(phase), class: "text-purple-600 hover:text-purple-800 text-sm ml-2" %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+      
+      <!-- Pending Phases Card -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-3">Pending Phases</h3>
+        <% if @pending_phases.empty? %>
+          <p class="text-gray-600">No pending voting phases.</p>
+        <% else %>
+          <div class="space-y-3">
+            <% @pending_phases.each do |phase| %>
+              <div class="border-l-4 border-yellow-500 pl-3">
+                <div class="flex justify-between">
+                  <div>
+                    <div class="font-medium text-gray-900"><%= phase.name %></div>
+                    <div class="text-sm text-gray-500"><%= phase.organization.name %></div>
+                  </div>
+                  <div class="text-sm text-gray-500">
+                    Order: <%= phase.phase_order %>
+                  </div>
+                </div>
+                <div class="mt-1">
+                  <%= link_to "View", voting_phase_path(phase), class: "text-blue-600 hover:text-blue-800 text-sm" %>
+                  <% if phase.previous_phase.nil? || phase.previous_phase.completed? %>
+                    <%= button_to "Activate", activate_voting_phase_path(phase), method: :post, class: "text-green-600 hover:text-green-800 text-sm ml-2", form: { style: "display:inline" } %>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+      
+      <!-- Phases Ending Soon Card -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-3">Phases Ending Soon</h3>
+        <% if @phases_ending_soon.empty? %>
+          <p class="text-gray-600">No phases ending in the next 3 days.</p>
+        <% else %>
+          <div class="space-y-3">
+            <% @phases_ending_soon.each do |phase| %>
+              <div class="border-l-4 border-red-500 pl-3">
+                <div class="flex justify-between">
+                  <div>
+                    <div class="font-medium text-gray-900"><%= phase.name %></div>
+                    <div class="text-sm text-gray-500"><%= phase.organization.name %></div>
+                  </div>
+                  <div class="text-sm text-gray-500">
+                    <% days_left = (phase.end_date.to_date - Date.current).to_i %>
+                    <% if days_left > 0 %>
+                      <%= days_left %> days left
+                    <% else %>
+                      Ending today
+                    <% end %>
+                  </div>
+                </div>
+                <div class="mt-1">
+                  <%= link_to "View", voting_phase_path(phase), class: "text-blue-600 hover:text-blue-800 text-sm" %>
+                  <%= button_to "Complete", complete_voting_phase_path(phase), method: :post, class: "text-yellow-600 hover:text-yellow-800 text-sm ml-2", form: { style: "display:inline" } %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    
+    <!-- Recently Completed Phases -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-gray-800 mb-3">Recently Completed Phases</h3>
+      <% if @completed_phases.empty? %>
+        <p class="text-gray-600">No recently completed phases.</p>
+      <% else %>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phase</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Organization</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Duration</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Completed</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <% @completed_phases.each do |phase| %>
+                <tr>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="text-sm font-medium text-gray-900"><%= phase.name %></div>
+                    <div class="text-xs text-gray-500">Order: <%= phase.phase_order %></div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="text-sm text-gray-900"><%= phase.organization.name %></div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="text-sm text-gray-900">
+                      <%= phase.start_date.strftime("%b %d") %> - <%= phase.end_date.strftime("%b %d, %Y") %>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="text-sm text-gray-900"><%= time_ago_in_words(phase.updated_at) %> ago</div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <%= link_to "View", voting_phase_path(phase), class: "text-blue-600 hover:text-blue-900" %>
+                    <%= link_to "Report", voting_phase_report_path(phase), class: "text-purple-600 hover:text-purple-900 ml-2" %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  
+  <!-- Budget Limits Overview -->
+  <div class="mb-8">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-2xl font-bold text-gray-800">Budget Limits Overview</h2>
+    </div>
+    
+    <% if @categories_with_limits.empty? %>
+      <div class="bg-white rounded-lg shadow p-6 text-center">
+        <p class="text-gray-600">No budget limits have been set for any categories.</p>
+      </div>
+    <% else %>
+      <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="p-6">
+          <% if @categories_exceeding_limits.any? %>
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+              <h3 class="text-lg font-semibold text-red-800 mb-2">Categories Exceeding Limits</h3>
+              <ul class="space-y-2">
+                <% @categories_exceeding_limits.each do |category| %>
+                  <li class="flex justify-between items-center">
+                    <div>
+                      <span class="font-medium text-red-700"><%= category.name %></span>
+                      <span class="text-gray-600 text-sm"> (<%= category.organization.name %>)</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                      <div class="text-red-700">
+                        <%= number_to_percentage(category.percentage_of_total, precision: 1) %> / 
+                        <%= number_to_percentage(category.budget_limit.max_percentage, precision: 1) %>
+                      </div>
+                      <%= link_to "View", category_path(category), class: "text-blue-600 hover:text-blue-800" %>
+                    </div>
+                  </li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+          
+          <h3 class="text-lg font-semibold text-gray-800 mb-3">All Budget Limits</h3>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Organization</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Usage</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Limit</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                <% @categories_with_limits.each do |category| %>
+                  <% percentage = category.percentage_of_total %>
+                  <% limit = category.budget_limit.max_percentage %>
+                  <% exceeds = percentage > limit %>
+                  <tr class="<%= exceeds ? 'bg-red-50' : '' %>">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm font-medium text-gray-900"><%= category.name %></div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm text-gray-900"><%= category.organization.name %></div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm text-gray-900"><%= number_to_percentage(percentage, precision: 1) %></div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm text-gray-900"><%= number_to_percentage(limit, precision: 1) %></div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <% if exceeds %>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                          Exceeds Limit
+                        </span>
+                      <% elsif percentage >= limit * 0.8 %>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                          Near Limit
+                        </span>
+                      <% else %>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                          Within Limit
+                        </span>
+                      <% end %>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <%= link_to "View", category_path(category), class: "text-blue-600 hover:text-blue-800 mr-3" %>
+                      <%= link_to "Edit Limit", edit_budget_limit_path(category.budget_limit), class: "text-indigo-600 hover:text-indigo-900" %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Active Budgets -->
+  <div class="mb-8">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-2xl font-bold text-gray-800">Active Budgets</h2>
+    </div>
+    
+    <% if @budgets.empty? %>
+      <div class="bg-white rounded-lg shadow p-6 text-center">
+        <p class="text-gray-600">No active budgets found.</p>
+      </div>
+    <% else %>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <% @budgets.each do |budget| %>
+          <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-6">
+              <h3 class="text-lg font-semibold text-gray-800 mb-2"><%= budget.organization.name %></h3>
+              <div class="text-gray-600 mb-4">
+                <div>Year: <%= budget.year %></div>
+                <div>Total Amount: <%= number_to_currency(budget.total_amount) %></div>
+              </div>
+              
+              <div class="flex justify-between items-center">
+                <%= link_to "View Details", budget_path(budget), class: "text-blue-600 hover:text-blue-800" %>
+                <%= link_to "View Organization", organization_path(budget.organization), class: "text-indigo-600 hover:text-indigo-900" %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Quick Links -->
+  <div class="mb-8">
+    <h2 class="text-2xl font-bold text-gray-800 mb-4">Quick Links</h2>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <a href="<%= new_organization_path %>" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow">
+        <h3 class="text-lg font-semibold text-blue-800 mb-2">Create Organization</h3>
+        <p class="text-gray-600">Add a new organization to the system.</p>
+      </a>
+      
+      <a href="<%= organizations_path %>" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow">
+        <h3 class="text-lg font-semibold text-blue-800 mb-2">Manage Organizations</h3>
+        <p class="text-gray-600">View and manage all organizations.</p>
+      </a>
+      
+      <a href="#" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow">
+        <h3 class="text-lg font-semibold text-blue-800 mb-2">System Overview</h3>
+        <p class="text-gray-600">View system-wide statistics and reports.</p>
+      </a>
+    </div>
+  </div>
+</div>

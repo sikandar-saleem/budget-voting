@@ -1,0 +1,43 @@
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div class="bg-white shadow overflow-hidden sm:rounded-lg p-6">
+    <div class="pb-5 border-b border-gray-200">
+      <h1 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">New Organization</h1>
+      <p class="mt-2 text-sm text-gray-500">Create a new organization for budget voting</p>
+    </div>
+
+    <div class="mt-6">
+      <%= form_with(model: @organization, local: true, class: "space-y-6") do |form| %>
+        <% if @organization.errors.any? %>
+          <div class="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            <h2 class="text-lg font-medium mb-2"><%= pluralize(@organization.errors.count, "error") %> prohibited this organization from being saved:</h2>
+            <ul class="list-disc list-inside">
+              <% @organization.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <div>
+          <%= form.label :name, class: "block text-sm font-medium text-gray-700" %>
+          <div class="mt-1">
+            <%= form.text_field :name, class: "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" %>
+          </div>
+        </div>
+
+        <div>
+          <%= form.label :description, class: "block text-sm font-medium text-gray-700" %>
+          <div class="mt-1">
+            <%= form.text_area :description, rows: 4, class: "shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md" %>
+          </div>
+          <p class="mt-2 text-sm text-gray-500">Brief description of the organization and its budget goals.</p>
+        </div>
+
+        <div class="flex justify-end">
+          <%= link_to "Cancel", organizations_path, class: "mr-2 py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" %>
+          <%= form.submit "Create Organization", class: "py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

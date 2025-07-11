@@ -1,0 +1,59 @@
+<div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-md">
+  <div class="mb-6">
+    <%= link_to "← Back to #{@budget_limit.category.name}", category_path(@budget_limit.category), class: "text-blue-600 hover:text-blue-800" %>
+  </div>
+
+  <h1 class="text-2xl font-bold mb-6">Edit Budget Limit for <%= @budget_limit.category.name %></h1>
+  
+  <%= form_with(model: @budget_limit, class: "space-y-4") do |form| %>
+    <% if @budget_limit.errors.any? %>
+      <div class="bg-red-50 p-4 rounded-md border border-red-200 mb-4">
+        <h2 class="text-red-800 font-medium mb-2">
+          <%= pluralize(@budget_limit.errors.count, "error") %> prohibited this budget limit from being saved:
+        </h2>
+        <ul class="list-disc pl-5 text-red-700 text-sm">
+          <% @budget_limit.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    
+    <div>
+      <%= form.label :max_percentage, "Maximum Percentage", class: "block text-sm font-medium text-gray-700" %>
+      <div class="mt-1 relative rounded-md shadow-sm">
+        <%= form.number_field :max_percentage, min: 0.1, max: 100, step: 0.1, class: "block w-full pr-12 sm:text-sm border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500", required: true %>
+        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+          <span class="text-gray-500 sm:text-sm">%</span>
+        </div>
+      </div>
+      <p class="mt-1 text-sm text-gray-500">Maximum percentage of the total budget that can be allocated to this category.</p>
+    </div>
+    
+    <div class="flex items-center">
+      <%= form.check_box :active, class: "h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" %>
+      <%= form.label :active, "Active", class: "ml-2 block text-sm text-gray-900" %>
+    </div>
+    
+    <div class="pt-4">
+      <%= form.submit "Update Budget Limit", class: "w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" %>
+    </div>
+  <% end %>
+  
+  <div class="mt-6 border-t border-gray-200 pt-4">
+    <h2 class="text-lg font-medium text-gray-900 mb-2">Current Category Stats</h2>
+    <div class="text-sm text-gray-600">
+      <p>Current Usage: <%= number_to_percentage(@budget_limit.category.percentage_of_total, precision: 1) %></p>
+      <p>Total Votes: <%= @budget_limit.category.votes.count %></p>
+      <p>Total Amount: <%= number_to_currency(@budget_limit.category.total_votes_amount) %></p>
+    </div>
+    
+    <% if @budget_limit.category.percentage_of_total > @budget_limit.max_percentage %>
+      <div class="mt-3 bg-red-50 p-3 rounded-md border border-red-200">
+        <p class="text-red-700 text-sm font-medium">
+          Warning: Current usage exceeds the limit by <%= number_to_percentage(@budget_limit.category.percentage_of_total - @budget_limit.max_percentage, precision: 1) %>
+        </p>
+      </div>
+    <% end %>
+  </div>
+</div>
