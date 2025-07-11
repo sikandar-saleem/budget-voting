@@ -13,6 +13,63 @@
       </div>
     <% end %>
   </div>
+  
+  <!-- Filter Form -->
+  <div class="bg-white shadow rounded-lg p-6 mb-6">
+    <h2 class="text-lg font-medium text-gray-900 mb-4">Filter Voting Phases</h2>
+    
+    <%= form_with(url: organization_voting_phases_path(@organization), method: :get, class: "space-y-4") do |form| %>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div>
+          <%= form.label :status, "Status", class: "block text-sm font-medium text-gray-700" %>
+          <%= form.select :status, 
+            options_for_select([
+              ["All", ""],
+              ["Active", "active"],
+              ["Pending", "pending"],
+              ["Completed", "completed"],
+              ["Cancelled", "cancelled"]
+            ], params[:status]),
+            {}, 
+            { class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" } 
+          %>
+        </div>
+        
+        <div>
+          <%= form.label :start_date, "Start Date (After)", class: "block text-sm font-medium text-gray-700" %>
+          <%= form.date_field :start_date, value: params[:start_date], class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+        </div>
+        
+        <div>
+          <%= form.label :end_date, "End Date (Before)", class: "block text-sm font-medium text-gray-700" %>
+          <%= form.date_field :end_date, value: params[:end_date], class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+        </div>
+      </div>
+      
+      <div class="flex justify-between items-center pt-4">
+        <div>
+          <%= form.label :sort_by, "Sort by:", class: "mr-2 text-sm font-medium text-gray-700" %>
+          <%= form.select :sort_by, 
+            options_for_select([
+              ["Phase Order", ""],
+              ["Start Date (newest first)", "start_date_desc"],
+              ["Start Date (oldest first)", "start_date_asc"],
+              ["End Date (newest first)", "end_date_desc"],
+              ["End Date (oldest first)", "end_date_asc"],
+              ["Name", "name"]
+            ], params[:sort_by]),
+            {}, 
+            { class: "rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" } 
+          %>
+        </div>
+        
+        <div class="flex space-x-2">
+          <%= link_to "Clear Filters", organization_voting_phases_path(@organization), class: "py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" %>
+          <%= form.submit "Apply Filters", class: "py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
 
   <% if @voting_phases.empty? %>
     <div class="bg-white rounded-lg shadow p-6 text-center">

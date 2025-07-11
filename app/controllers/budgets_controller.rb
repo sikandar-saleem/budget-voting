@@ -6,6 +6,41 @@ class BudgetsController < ApplicationController
 
   def index
     @budgets = @organization.budgets
+    
+    # Filter by year
+    if params[:year].present?
+      @budgets = @budgets.where(year: params[:year])
+    end
+    
+    # Filter by status
+    if params[:status].present?
+      status_value = params[:status] == 'active'
+      @budgets = @budgets.where(active: status_value)
+    end
+    
+    # Filter by minimum amount
+    if params[:min_amount].present?
+      @budgets = @budgets.where('total_amount >= ?', params[:min_amount])
+    end
+    
+    # Sort results
+    if params[:sort_by].present?
+      case params[:sort_by]
+      when 'year_desc'
+        @budgets = @budgets.order(year: :desc)
+      when 'year_asc'
+        @budgets = @budgets.order(year: :asc)
+      when 'amount_desc'
+        @budgets = @budgets.order(total_amount: :desc)
+      when 'amount_asc'
+        @budgets = @budgets.order(total_amount: :asc)
+      when 'created_at'
+        @budgets = @budgets.order(created_at: :desc)
+      end
+    else
+      # Default sorting
+      @budgets = @budgets.order(year: :desc)
+    end
   end
 
   def show

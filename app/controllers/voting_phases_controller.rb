@@ -5,7 +5,41 @@ class VotingPhasesController < ApplicationController
   before_action :set_voting_phase, only: [:show, :edit, :update, :destroy, :activate, :complete, :report]
   
   def index
-    @voting_phases = @organization.voting_phases.ordered
+    @voting_phases = @organization.voting_phases
+    
+    # Filter by status
+    if params[:status].present?
+      @voting_phases = @voting_phases.where(status: params[:status])
+    end
+    
+    # Filter by start date
+    if params[:start_date].present?
+      @voting_phases = @voting_phases.where('start_date >= ?', params[:start_date])
+    end
+    
+    # Filter by end date
+    if params[:end_date].present?
+      @voting_phases = @voting_phases.where('end_date <= ?', params[:end_date])
+    end
+    
+    # Sort results
+    if params[:sort_by].present?
+      case params[:sort_by]
+      when 'start_date_desc'
+        @voting_phases = @voting_phases.order(start_date: :desc)
+      when 'start_date_asc'
+        @voting_phases = @voting_phases.order(start_date: :asc)
+      when 'end_date_desc'
+        @voting_phases = @voting_phases.order(end_date: :desc)
+      when 'end_date_asc'
+        @voting_phases = @voting_phases.order(end_date: :asc)
+      when 'name'
+        @voting_phases = @voting_phases.order(:name)
+      end
+    else
+      # Default sorting
+      @voting_phases = @voting_phases.ordered
+    end
   end
 
   def show
